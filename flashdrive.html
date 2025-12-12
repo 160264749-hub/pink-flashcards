@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printable Python Flashcards (Double-Sided)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a consistent A4 page size and force breaks for printing */
+        @media print {
+            /* A4 dimensions (210mm x 297mm) */
+            @page {
+                size: A4 portrait;
+                margin: 0.5cm;
+            }
+
+            body {
+                margin: 0;
+            }
+
+            /* Force page break after each card page container */
+            .card-page {
+                page-break-after: always;
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                height: 287mm; /* Slightly less than A4 height to account for margin */
+            }
+
+            /* Ensure all content is visible */
+            .hidden-print {
+                display: none !important;
+            }
+        }
+
+        /* Base styles for the page container to simulate a sheet of paper */
+        .card-page {
+            width: 21cm; /* A4 width */
+            height: 29.7cm; /* A4 height */
+            margin: 1cm auto;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            background-color: white;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Card grid for 4 rows x 2 columns */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 1.25rem; /* 20px */
+            width: 100%;
+            height: 100%;
+            padding: 0.5rem;
+        }
+
+        /* Card styles */
+        .flashcard {
+            border-radius: 0.5rem;
+            border-width: 2px;
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-front-title, .card-back-title {
+            font-size: 0.75rem; /* text-xs */
+            font-weight: 700;
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+        }
+
+        /* The core logic for double-sided alignment: ROTATION REMOVED */
+        .card-back-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            text-align: left;
+            padding-top: 2rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans p-4">
+
+    <!-- Instructions and Header -->
+    <div class="max-w-4xl mx-auto mb-6 p-4 bg-white rounded-lg shadow hidden-print">
+        <h1 class="text-2xl font-bold text-gray-800">Python Flashcards for Printing</h1>
+        <h2 class="text-lg font-semibold mt-4 text-CardBlue">Instructions for Double-Sided Printing:</h2>
+        <ul class="list-disc list-inside mt-2 text-sm text-gray-600">
+            <li>Open the Print dialog (Ctrl/Cmd + P).</li>
+            <li>Ensure **Background graphics** is enabled to print the colored boxes.</li>
+            <li>There are 52 cards, resulting in 7 sheets of paper (14 pages).</li>
+            <li>Print all **Odd Pages** (1, 3, 5, 7, 9, 11, 13) first (The Questions).</li>
+            <li>Flip the stack of printed pages over **along the SHORT edge** (top to bottom).</li>
+            <li>Print all **Even Pages** (2, 4, 6, 8, 10, 12, 14) on the back of the flipped stack (The Answers).</li>
+            <li>The content is designed for alignment using the **short-edge binding** option.</li>
+        </ul>
+    </div>
+
+    <!-- Main Content Container for Flashcards -->
+    <div id="flashcard-container" class="mx-auto max-w-4xl">
+        <!-- Pages will be generated here -->
+    </div>
+
+    <script>
+        // Data updated to include all missing commands from the source document (now 52 cards)
+        const CARD_DATA = [
+            { id: 1, cmd: "input()", desc: "Reads user input from the console (returns a <strong>string</strong>)." },
+            { id: 2, cmd: "print()", desc: "Displays output to the console." },
+            { id: 3, cmd: "int()", desc: "Converts a value to an <strong>integer</strong>." },
+            { id: 4, cmd: "str()", desc: "Converts a value to a <strong>string</strong>." },
+            { id: 5, cmd: "float()", desc: "Converts a value to a <strong>floating-point number</strong>." },
+            { id: 6, cmd: "bool()", desc: "Converts a value to a <strong>boolean</strong> (<code>True</code> or <code>False</code>)." },
+            { id: 7, cmd: "if", desc: "Starts a conditional block." },
+            { id: 8, cmd: "elif", desc: "Short for \"else if,\" checks an additional condition." },
+            { id: 9, cmd: "else", desc: "Executes if all preceding <code>if</code>/<code>elif</code> conditions are <code>False</code>." },
+            { id: 10, cmd: "match case", desc: "Structural pattern matching (Python 3.10+). Used for multiple-choice branching." },
+            { id: 11, cmd: "while", desc: "Executes a block of code repeatedly as long as a condition is <code>True</code>." },
+            { id: 12, cmd: "for", desc: "Iterates over the items of any sequence (list, tuple, dictionary, set, or string)." },
+            { id: 13, cmd: "def", desc: "<strong>Defines a function</strong>." },
+            { id: 14, cmd: "import", desc: "<strong>Imports a module or library</strong> (e.g., <code>import math</code>)." },
+            { id: 15, cmd: "math.floor(x)", desc: "Returns the <strong>largest integer</strong> less than or equal to x." },
+            { id: 16, cmd: "math.ceil(x)", desc: "Returns the <strong>smallest integer</strong> greater than or equal to x." },
+            { id: 17, cmd: "math.trunc(x)", desc: "Returns the <strong>integral part</strong> of the number (removes decimals)." },
+            { id: 18, cmd: "math.sqrt(x)", desc: "Returns the <strong>square root</strong> of a number." },
+            { id: 19, cmd: "math.pow(x, y)", desc: "Returns x raised to the power of y (x<sup>y</sup>)." },
+            { id: 20, cmd: "math.pi", desc: "The mathematical constant &pi; (Pi)." },
+            { id: 21, cmd: "random.random()", desc: "Returns a <strong>random float</strong> between 0.0 (inclusive) and 1.0 (exclusive)." },
+            { id: 22, cmd: "random.randint(a, b)", desc: "Returns a <strong>random integer</strong> N such that a &le; N &le; b." },
+            { id: 23, cmd: "random.uniform(a, b)", desc: "Returns a <strong>random float</strong> N such that a &le; N &le; b." },
+            { id: 24, cmd: "random.sample(pop, k)", desc: "Returns a list of <strong>k unique elements</strong> chosen from the sequence 'pop'." },
+            { id: 25, cmd: "range(stop) / range(start, stop) / range(start, stop, step)", desc: "Generates a sequence of numbers (used frequently in <code>for</code> loops)." },
+            { id: 26, cmd: "round(x, n)", desc: "Rounds x to n digits after the decimal point." },
+            { id: 27, cmd: "max()", desc: "Returns the <strong>largest item</strong> in an iterable or largest of two or more arguments." },
+            { id: 28, cmd: "min()", desc: "Returns the <strong>smallest item</strong> in an iterable or smallest of two or more arguments." },
+            { id: 29, cmd: "count()", desc: "Returns the number of times a specified value occurs in a list or string." },
+            { id: 30, cmd: "chr(i)", desc: "Returns the string representing a character whose Unicode code point is the integer i." },
+            { id: 31, cmd: "ord(c)", desc: "Returns an integer representing the Unicode code point of the character c." },
+            { id: 32, cmd: "len()", desc: "Returns the <strong>length</strong> (number of items) of an object (list, string, etc.)." },
+            { id: 33, cmd: "upper()", desc: "String method: Converts all characters in a string to <strong>uppercase</strong>." },
+            { id: 34, cmd: "lower()", desc: "String method: Converts all characters in a string to <strong>lowercase</strong>." },
+            { id: 35, cmd: "split(sep)", desc: "String method: Splits a string into a <strong>list of substrings</strong> based on a delimiter (sep)." },
+            { id: 36, cmd: "append(item)", desc: "List method: <strong>Adds an item to the end</strong> of a list." },
+            { id: 37, cmd: "isupper()", desc: "String method: Returns <strong>True</strong> if all characters in the string are <strong>uppercase</strong>." },
+            { id: 38, cmd: "islower()", desc: "String method: Returns <strong>True</strong> if all characters in the string are <strong>lowercase</strong>." },
+            { id: 39, cmd: "isalpha()", desc: "String method: Returns <strong>True</strong> if all characters in the string are <strong>letters (a-z)</strong> and non-empty." },
+            { id: 40, cmd: "find(sub)", desc: "String method: Returns the <strong>index</strong> of the first occurrence of substring <code>sub</code> (or -1 if not found)." },
+            { id: 41, cmd: "index(sub)", desc: "String method: Returns the <strong>index</strong> of the first occurrence of substring <code>sub</code> (raises an error if not found)." },
+            { id: 42, cmd: "isalnum()", desc: "String method: Returns <strong>True</strong> if all characters are <strong>alphanumeric (a-z and 0-9)</strong> and non-empty." },
+            { id: 43, cmd: "isdigit()", desc: "String method: Returns <strong>True</strong> if all characters in the string are <strong>digits (0-9)</strong> and non-empty." },
+            { id: 44, cmd: "replace(old, new)", desc: "String method: Returns a copy of the string where all occurrences of <code>old</code> have been replaced by <code>new</code>." },
+            { id: 45, cmd: "strip()", desc: "String method: Returns a trimmed version of the string (removes leading/trailing whitespace)." },
+            { id: 46, cmd: "format()", desc: "String method: Formats specified values and inserts them inside the string's placeholder (<code>{}</code>)." },
+            { id: 47, cmd: "'+'", desc: "Operator: Used for <strong>concatenation</strong> (joining two or more strings together)." },
+            { id: 48, cmd: "insert(i, item)", desc: "List method: <strong>Adds an item</strong> at a specified position <code>i</code> in the list." },
+            { id: 49, cmd: "remove(item)", desc: "List method: Removes the <strong>first occurrence</strong> of the specified <code>item</code> from the list." },
+            { id: 50, cmd: "pop(i)", desc: "List method: <strong>Removes and returns</strong> the item at a specified index <code>i</code> (default is the last item)." },
+            { id: 51, cmd: "sort()", desc: "List method: Sorts the list in <strong>ascending order, in place</strong> (modifies the original list)." },
+            { id: 52, cmd: "in", desc: "Operator: Returns <strong>True</strong> if an element is present in a sequence (list, string, dictionary keys, etc.)." }
+        ];
+
+        const CARDS_PER_PAGE = 8;
+        const CONTAINER = document.getElementById('flashcard-container');
+
+        // Dynamically configure Tailwind colors for the cards
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        CardBlue: '#2A7C9D',
+                        CardRed: '#E11D48', // Pink/Red for the back
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+
+
+        function createCardFront(card) {
+            return `
+                <div class="flashcard border-CardBlue bg-white shadow-md">
+                    <span class="card-front-title text-CardBlue">Card ${card.id}: Question</span>
+                    <p class="text-4xl font-extrabold text-gray-800 text-center px-4">
+                        <code>${card.cmd}</code>
+                    </p>
+                </div>
+            `;
+        }
+
+        function createCardBack(card) {
+            // Updated to use the CardRed (pink) scheme
+            return `
+                <div class="flashcard border-CardRed bg-CardRed/10 shadow-md"> 
+                    <div class="card-back-content text-gray-800" style="padding-top: 1rem;"> 
+                        <span class="card-back-title text-CardBlue absolute top-0.5 left-0.5">Card ${card.id}: Answer</span>
+                        <p class="text-lg font-bold mt-4"> 
+                            Command: <code>${card.cmd}</code>
+                        </p>
+                        <hr class="w-full border-CardRed border-t-2 my-1" />
+                        <p class="text-sm mt-1 leading-relaxed">${card.desc}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generatePages() {
+            const numCards = CARD_DATA.length;
+            const numFrontPages = Math.ceil(numCards / CARDS_PER_PAGE);
+
+            for (let i = 0; i < numFrontPages; i++) {
+                const startIndex = i * CARDS_PER_PAGE;
+                const endIndex = Math.min(startIndex + CARDS_PER_PAGE, numCards);
+                const frontCards = CARD_DATA.slice(startIndex, endIndex);
+
+                // --- 1. FRONT PAGE (ODD PAGE NUMBER) ---
+                let frontHtml = '<div class="card-page">';
+                frontHtml += '<h3 class="text-xl font-semibold mb-4 text-gray-700 hidden-print">Page ' + (i * 2 + 1) + ' (Questions)</h3>';
+                frontHtml += '<div class="card-grid">';
+
+                // Generate Question Cards in ascending order
+                frontCards.forEach(card => {
+                    frontHtml += createCardFront(card);
+                });
+
+                // Add placeholders for the last page if needed
+                for (let j = frontCards.length; j < CARDS_PER_PAGE; j++) {
+                    frontHtml += `<div class="flashcard border-transparent bg-gray-200/50"></div>`;
+                }
+
+                frontHtml += '</div></div>';
+                CONTAINER.insertAdjacentHTML('beforeend', frontHtml);
+
+                // --- 2. BACK PAGE (EVEN PAGE NUMBER) ---
+                let backHtml = '<div class="card-page">';
+                backHtml += '<h3 class="text-xl font-semibold mb-4 text-gray-700 hidden-print">Page ' + (i * 2 + 2) + ' (Answers)</h3>';
+                backHtml += '<div class="card-grid">';
+
+                // *** Short-Edge Binding Logic: Cards must be in the same order as the front page. ***
+                const backCards = frontCards; 
+                
+                // Generate the actual card content in ASCENDING order (same as front)
+                backCards.forEach(card => {
+                    backHtml += createCardBack(card);
+                });
+
+                // Add placeholders for the end of the page if needed
+                for (let j = backCards.length; j < CARDS_PER_PAGE; j++) {
+                    backHtml += `<div class="flashcard border-transparent bg-gray-200/50"></div>`;
+                }
+                
+                backHtml += '</div></div>';
+                CONTAINER.insertAdjacentHTML('beforeend', backHtml);
+            }
+        }
+
+        // Run the generation logic
+        window.onload = generatePages;
+    </script>
+
+</body>
+</html>
